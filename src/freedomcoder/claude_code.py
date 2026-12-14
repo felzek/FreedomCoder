@@ -36,8 +36,12 @@ def claude_environment(*, host: str) -> dict[str, str]:
     }
 
 
+def _launch_args(model: str, extra_args: list[str] | None) -> list[str]:
+    return ["--model", model, *(extra_args or [])]
+
+
 def build_launch_command(*, model: str, extra_args: list[str] | None = None) -> list[str]:
-    return [claude_binary(), "--model", model, *(extra_args or [])]
+    return [claude_binary(), *_launch_args(model, extra_args)]
 
 
 def ensure_model_available(*, host: str, model: str) -> None:
@@ -59,7 +63,7 @@ def format_shell_snippet(
     model: str,
     extra_args: list[str] | None = None,
 ) -> str:
-    args = " ".join(_quote_for_shell(arg, shell) for arg in build_launch_command(model=model, extra_args=extra_args)[1:])
+    args = " ".join(_quote_for_shell(arg, shell) for arg in _launch_args(model, extra_args))
     if shell == "cmd":
         return (
             f"set ANTHROPIC_AUTH_TOKEN=ollama\n"

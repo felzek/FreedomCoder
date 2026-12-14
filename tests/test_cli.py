@@ -32,7 +32,8 @@ def test_task_print_prompt_smoke(tmp_path: Path, monkeypatch, capsys) -> None:
     assert "sample.py" in out
 
 
-def test_claude_code_env_prints_expected_variables(capsys) -> None:
+def test_claude_code_env_prints_expected_variables(monkeypatch, capsys) -> None:
+    monkeypatch.setenv("PATH", "")
     assert main(["claude-code", "env"]) == 0
     out = capsys.readouterr().out
     assert "ANTHROPIC_AUTH_TOKEN" in out
@@ -41,7 +42,7 @@ def test_claude_code_env_prints_expected_variables(capsys) -> None:
 
 
 def test_claude_code_launch_print_only_uses_requested_model(monkeypatch, capsys) -> None:
-    monkeypatch.setattr("freedomcoder.cli.claude_binary", lambda: "claude")
+    monkeypatch.setenv("PATH", "")
     monkeypatch.setattr("freedomcoder.cli.ensure_model_available", lambda **kwargs: None)
     assert (
         main(
@@ -61,8 +62,14 @@ def test_claude_code_launch_print_only_uses_requested_model(monkeypatch, capsys)
     assert "claude --model demo-model --dangerously-skip-permissions" in out
 
 
+def test_launch_requires_claude_executable(monkeypatch, capsys) -> None:
+    monkeypatch.setenv("PATH", "")
+    assert main(["claude-code", "launch", "--model", "demo-model", "--skip-model-check"]) == 2
+    assert "Claude Code is not installed" in capsys.readouterr().err
+
+
 def test_no_args_default_to_claude_code_launch(monkeypatch, capsys) -> None:
-    monkeypatch.setattr("freedomcoder.cli.claude_binary", lambda: "claude")
+    monkeypatch.setenv("PATH", "")
     monkeypatch.setattr(
         "freedomcoder.cli.ollama_model_names",
         lambda host: {"freedomcoder-qwen14-tools:latest"},

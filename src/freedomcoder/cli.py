@@ -315,7 +315,8 @@ def dispatch(args: argparse.Namespace) -> int:
             )
             return 0
         if args.claude_command == "launch":
-            claude_binary()
+            if not args.print_only:
+                claude_binary()
             if not args.skip_model_check:
                 ensure_model_available(host=settings.ollama_host, model=model_name)
             if args.print_only:
